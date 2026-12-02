@@ -54,7 +54,7 @@ class MarkdownKnowledgeSourceTest extends TestCase
 
     public function testAnEntryExplainingOnlyPagesTheReaderMayNotOpenIsLeftOut(): void
     {
-        $closed = new class implements KnowledgeRouteAccessInterface {
+        $closed = new class () implements KnowledgeRouteAccessInterface {
             public function canOpen(string $route): bool
             {
                 return false;
