@@ -1,11 +1,49 @@
 {
   "name": "wexample/symfony-knowledge",
+  "description": "What an application knows of itself, told to whoever reads it — a person in a panel, an agent through a tool: entries gathered from sources, its pages' descriptions and its own markdown files among them",
   "version": "1.0.1",
   "type": "library",
   "license": "MIT",
   "autoload": {
     "psr-4": {
       "Wexample\\SymfonyKnowledge\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Wexample\\SymfonyKnowledge\\Tests\\": "tests/"
+    }
+  },
+  "authors": [
+    {
+      "name": "weeger",
+      "email": "romain.weeger@wexample.com"
+    }
+  ],
+  "require": {
+    "php": ">=8.5",
+    "symfony/framework-bundle": ">=7.4 || ^8.0",
+    "symfony/routing": ">=7.4 || ^8.0",
+    "symfony/yaml": ">=7.4 || ^8.0",
+    "wexample/symfony-helpers": ">=19.3.0",
+    "symfony/finder": ">=7.4 || ^8.0",
+    "psr/log": "^3.0"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10.5"
+  },
+  "repositories": [
+    {
+      "type": "path",
+      "url": "../*",
+      "options": {
+        "symlink": true
+      }
+    }
+  ],
+  "extra": {
+    "install": {
+      "bundle_env": "all"
     }
   }
 }

@@ -1,0 +1,17 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    Wexample\SymfonyKnowledge\Service\:
+        resource: '../../Service'
+
+    # Every page may be opened, unless the application says otherwise — a
+    # design system knowing its menus' rules (symfony-knowledge-ds).
+    Wexample\SymfonyKnowledge\Interface\KnowledgeRouteAccessInterface:
+        alias: Wexample\SymfonyKnowledge\Service\OpenKnowledgeRouteAccess
+
+    Wexample\SymfonyKnowledge\Service\Source\MarkdownKnowledgeSource:
+        arguments:
+            $directories: '%wexample_symfony_knowledge.directories%'
