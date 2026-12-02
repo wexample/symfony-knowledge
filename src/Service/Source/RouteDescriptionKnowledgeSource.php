@@ -13,7 +13,8 @@ use Wexample\SymfonyKnowledge\Interface\KnowledgeSourceInterface;
 /**
  * The pages, as their controllers describe them (`#[RouteDescription]`):
  * an entry each, explaining its page, grouped by the first part of its
- * address, titled by the start of its description — up to its colon —.
+ * address, titled by the start of its description — up to its colon —,
+ * summed up by the rest.
  * A page needing a record — `/models/{id}/` — is explained and leads
  * nowhere; one the reader may not open is left out.
  */
@@ -46,10 +47,15 @@ final readonly class RouteDescriptionKnowledgeSource implements KnowledgeSourceI
                 [...array_keys($route->getDefaults()), '_locale'],
             );
 
+            // Titled by the start of its description, up to its colon; what
+            // follows is its summary — none when the title says it all.
+            [$title, $rest] = array_pad(explode(':', $description, 2), 2, '');
+
             yield new KnowledgeEntry(
                 key: self::KEY_PREFIX.$name,
-                title: rtrim(trim(explode(':', $description, 2)[0]), '.'),
+                title: rtrim(trim($title), '.'),
                 body: $description,
+                summary: trim($rest),
                 group: $this->groupOf($route),
                 routes: [$name],
                 url: $needsRecord ? null : $this->urlOf($name),
