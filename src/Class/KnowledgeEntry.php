@@ -42,6 +42,45 @@ final readonly class KnowledgeEntry
     }
 
     /**
+     * Everything it is, as a store keeps it (KnowledgeStoreInterface), read
+     * back by fromRecord().
+     *
+     * @return array{key: string, title: string, body: string, group: string, routes: list<string>, url: ?string, summary: ?string, order: int}
+     */
+    public function toRecord(): array
+    {
+        return [
+            'key' => $this->key,
+            'title' => $this->title,
+            'body' => $this->body,
+            'group' => $this->group,
+            'routes' => $this->routes,
+            'url' => $this->url,
+            'summary' => $this->summary,
+            'order' => $this->order,
+        ];
+    }
+
+    /**
+     * An entry as toRecord() wrote it.
+     *
+     * @param array<string, mixed> $record
+     */
+    public static function fromRecord(array $record): self
+    {
+        return new self(
+            key: (string) $record['key'],
+            title: (string) ($record['title'] ?? $record['key']),
+            body: (string) ($record['body'] ?? ''),
+            group: (string) ($record['group'] ?? ''),
+            routes: array_values(array_map(strval(...), (array) ($record['routes'] ?? []))),
+            url: isset($record['url']) ? (string) $record['url'] : null,
+            summary: isset($record['summary']) ? (string) $record['summary'] : null,
+            order: (int) ($record['order'] ?? 0),
+        );
+    }
+
+    /**
      * As it travels — to a page, to an agent —, whole or as a line of a list.
      *
      * @return array{key: string, title: string, summary: string, group: string, url: ?string, body?: string}

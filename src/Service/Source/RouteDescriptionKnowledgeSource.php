@@ -7,7 +7,6 @@ use Symfony\Component\Routing\RouterInterface;
 use Wexample\SymfonyHelpers\Attribute\RouteDescription;
 use Wexample\SymfonyHelpers\Attribute\WorkerSafe;
 use Wexample\SymfonyKnowledge\Class\KnowledgeEntry;
-use Wexample\SymfonyKnowledge\Interface\KnowledgeRouteAccessInterface;
 use Wexample\SymfonyKnowledge\Interface\KnowledgeSourceInterface;
 
 /**
@@ -16,9 +15,10 @@ use Wexample\SymfonyKnowledge\Interface\KnowledgeSourceInterface;
  * address, titled by the start of its description — up to its colon —,
  * summed up by the rest.
  * A page needing a record — `/models/{id}/` — is explained and leads
- * nowhere; one the reader may not open is left out.
+ * nowhere. Every page is said, whoever reads: what the reader may open is
+ * chosen by KnowledgeService.
  */
-#[WorkerSafe('Holds nothing: reads the router and the access rules at each call.')]
+#[WorkerSafe('Holds nothing: reads the router at each call.')]
 final readonly class RouteDescriptionKnowledgeSource implements KnowledgeSourceInterface
 {
     public const string KEY_PREFIX = 'page:';
@@ -27,7 +27,6 @@ final readonly class RouteDescriptionKnowledgeSource implements KnowledgeSourceI
 
     public function __construct(
         private RouterInterface $router,
-        private KnowledgeRouteAccessInterface $routeAccess,
     ) {
     }
 
@@ -35,10 +34,6 @@ final readonly class RouteDescriptionKnowledgeSource implements KnowledgeSourceI
     {
         foreach ($this->router->getRouteCollection()->all() as $name => $route) {
             if (! $this->isPage($route) || null === ($description = $this->descriptionOf($route))) {
-                continue;
-            }
-
-            if (! $this->routeAccess->canOpen($name)) {
                 continue;
             }
 

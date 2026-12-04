@@ -6,6 +6,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Wexample\SymfonyKnowledge\Class\KnowledgeEntry;
 use Wexample\SymfonyKnowledge\Interface\KnowledgeRouteAccessInterface;
+use Wexample\SymfonyKnowledge\Interface\KnowledgeStoreInterface;
 use Wexample\SymfonyKnowledge\Service\KnowledgeService;
 use Wexample\SymfonyKnowledge\Service\OpenKnowledgeRouteAccess;
 use Wexample\SymfonyKnowledge\Service\Source\MarkdownKnowledgeSource;
@@ -40,7 +41,7 @@ class MarkdownKnowledgeSourceTest extends TestCase
 
     public function testEachFileIsAnEntryOfItsDirectory(): void
     {
-        $entries = $this->entries(new OpenKnowledgeRouteAccess());
+        $entries = $this->entries();
 
         self::assertSame(['about', 'scenario/job', 'slot'], array_keys($entries));
         self::assertSame('general', $entries['about']->group);
@@ -61,23 +62,62 @@ class MarkdownKnowledgeSourceTest extends TestCase
             }
         };
 
-        self::assertSame(['about', 'slot'], array_keys($this->entries($closed)));
+        $service = new KnowledgeService([$this->source()], $closed, new NullLogger());
+
+        self::assertSame(['about', 'slot'], array_map(static fn (KnowledgeEntry $entry): string => $entry->key, $service->all()));
+        // Harvested whoever reads: a store keeps them all.
+        self::assertCount(3, $service->harvest());
+    }
+
+    public function testAStoreHoldingEntriesServesThemInPlaceOfTheSources(): void
+    {
+        $store = new class () implements KnowledgeStoreInterface {
+            /** @var list<KnowledgeEntry>|null */
+            public ?array $held = null;
+
+            public function entries(): ?iterable
+            {
+                return $this->held;
+            }
+
+            public function keep(array $entries): array
+            {
+                $this->held = array_map(static fn (KnowledgeEntry $entry): KnowledgeEntry => KnowledgeEntry::fromRecord($entry->toRecord()), $entries);
+
+                return ['added' => [], 'changed' => [], 'removed' => [], 'unchanged' => 0];
+            }
+        };
+        $service = new KnowledgeService([$this->source()], new OpenKnowledgeRouteAccess(), new NullLogger(), $store);
+
+        // Empty: the sources, as they are.
+        self::assertCount(3, $service->all());
+
+        $store->keep([new KnowledgeEntry(key: 'kept', title: 'Kept', body: 'From the store.', group: 'general', routes: ['scenario_edit'], order: 2)]);
+
+        self::assertSame(['kept'], array_map(static fn (KnowledgeEntry $entry): string => $entry->key, $service->all()));
+        self::assertSame(['scenario_edit'], $service->get('kept')?->routes);
+        self::assertSame(2, $service->get('kept')?->order);
     }
 
     public function testTheServiceFindsByRouteByKeyAndBySearchTitleFirst(): void
     {
-        $service = new KnowledgeService([new MarkdownKnowledgeSource([$this->root], new OpenKnowledgeRouteAccess(), new NullLogger())], new NullLogger());
+        $service = new KnowledgeService([$this->source()], new OpenKnowledgeRouteAccess(), new NullLogger());
 
         self::assertSame(['scenario/job'], array_map(static fn (KnowledgeEntry $entry): string => $entry->key, $service->forRoute('scenario_edit')));
         self::assertSame('A slot', $service->get('slot')?->title);
         self::assertSame(['slot', 'scenario/job'], array_map(static fn (KnowledgeEntry $entry): string => $entry->key, $service->search(['slot', 'starts'])));
     }
 
+    private function source(): MarkdownKnowledgeSource
+    {
+        return new MarkdownKnowledgeSource([$this->root, $this->root.'/missing'], new NullLogger());
+    }
+
     /** @return array<string, KnowledgeEntry> */
-    private function entries(KnowledgeRouteAccessInterface $access): array
+    private function entries(): array
     {
         $entries = [];
-        foreach ((new MarkdownKnowledgeSource([$this->root, $this->root.'/missing'], $access, new NullLogger()))->entries() as $entry) {
+        foreach ($this->source()->entries() as $entry) {
             $entries[$entry->key] = $entry;
         }
         ksort($entries);

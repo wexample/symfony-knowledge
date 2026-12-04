@@ -7,7 +7,6 @@ use Symfony\Component\Finder\Finder;
 use Wexample\SymfonyHelpers\Attribute\WorkerSafe;
 use Wexample\SymfonyKnowledge\Class\KnowledgeEntry;
 use Wexample\SymfonyKnowledge\Helper\KnowledgeMarkdownHelper;
-use Wexample\SymfonyKnowledge\Interface\KnowledgeRouteAccessInterface;
 use Wexample\SymfonyKnowledge\Interface\KnowledgeSourceInterface;
 
 /**
@@ -26,9 +25,10 @@ use Wexample\SymfonyKnowledge\Interface\KnowledgeSourceInterface;
  *     …
  *
  * The directory under the root is its group — `scenario` —, a file at the
- * root is in `general`. An entry explaining only pages the reader may not
- * open is left out. A file that cannot be read is left out too, and said in
- * the log: one mistake does not take the rest of the knowledge with it.
+ * root is in `general`. Every file is said, whoever reads: what the reader
+ * may open is chosen by KnowledgeService. A file that cannot be read is left
+ * out, and said in the log: one mistake does not take the rest of the
+ * knowledge with it.
  */
 #[WorkerSafe('Holds the directories the configuration names; reads the files at each call.')]
 final readonly class MarkdownKnowledgeSource implements KnowledgeSourceInterface
@@ -40,7 +40,6 @@ final readonly class MarkdownKnowledgeSource implements KnowledgeSourceInterface
      */
     public function __construct(
         private array $directories,
-        private KnowledgeRouteAccessInterface $routeAccess,
         private LoggerInterface $logger,
     ) {
     }
@@ -59,10 +58,6 @@ final readonly class MarkdownKnowledgeSource implements KnowledgeSourceInterface
             } catch (\Throwable $exception) {
                 $this->logger->warning(sprintf('The knowledge file "%s" is left out: %s', $file->getPathname(), $exception->getMessage()));
 
-                continue;
-            }
-
-            if ($entry->routes && ! array_filter($entry->routes, $this->routeAccess->canOpen(...))) {
                 continue;
             }
 
