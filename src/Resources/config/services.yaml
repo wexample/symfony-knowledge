@@ -10,6 +10,9 @@ services:
     Wexample\SymfonyKnowledge\Command\:
         resource: '../../Command'
 
+    Wexample\SymfonyKnowledge\Repository\:
+        resource: '../../Repository'
+
     # Every page may be opened, unless the application says otherwise — a
     # design system knowing its menus' rules (symfony-knowledge-ds).
     Wexample\SymfonyKnowledge\Interface\KnowledgeRouteAccessInterface:

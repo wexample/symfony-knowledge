@@ -20,6 +20,9 @@ class Configuration implements ConfigurationInterface
                     ->scalarPrototype()->end()
                     ->defaultValue(['%kernel.project_dir%/knowledge'])
                 ->end()
+                // Whether it keeps pages in its database (KnowledgePage): the
+                // table is mapped then, and only then.
+                ->booleanNode('pages')->defaultFalse()->end()
             ->end();
 
         return $treeBuilder;

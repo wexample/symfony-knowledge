@@ -2,7 +2,9 @@
 
 namespace Wexample\SymfonyKnowledge;
 
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Wexample\SymfonyHelpers\Class\AbstractBundle;
+use Wexample\SymfonyKnowledge\DependencyInjection\Compiler\KnowledgePageMappingPass;
 
 /**
  * What an application knows of itself, as entries anyone may read: a person
@@ -13,4 +15,10 @@ use Wexample\SymfonyHelpers\Class\AbstractBundle;
  */
 class WexampleSymfonyKnowledgeBundle extends AbstractBundle
 {
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+
+        $container->addCompilerPass(new KnowledgePageMappingPass());
+    }
 }
