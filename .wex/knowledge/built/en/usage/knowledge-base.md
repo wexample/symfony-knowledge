@@ -28,3 +28,23 @@ A scenario is made of steps…
 ## Who may read what
 
 An entry leads to a page only when the reader may open it, and a markdown entry explaining only pages they may not open is left out: `KnowledgeRouteAccessInterface` decides, every page by default (`OpenKnowledgeRouteAccess`). symfony-knowledge-ds replaces it with the design system's rules (`RouteAccessService`): register it after this bundle.
+
+## Pages kept in the database
+
+An application writing pages on what it holds — a project, an app — keeps them as `KnowledgePage` (table `knowledge_page`): a `path` (`usage/overview`) that is its place among the others and what links lead to, a markdown `body`, when it was created and updated, null when nobody wrote it down. What it is written on is named by class and identifier (`LinkedToEntityTrait` of symfony-helpers). It is called after the last part of its path (`getTitle()`); `hasTitleInBody()` says when its text already opens on a title.
+
+The table is mapped only where it is asked for, a migration to generate then:
+
+```yaml
+wexample_symfony_knowledge:
+    pages: true
+```
+
+```php
+$knowledgePageRepository->findBySubject($project);                           // by path
+$knowledgePageRepository->findOneOfSubject($project, 'usage/overview');      // null when it is another subject's
+$knowledgePageRepository->searchPathsOfSubject($project, 'first steps');     // those holding every word, in their path or text
+$knowledgePageRepository->findBySubjectClass(Project::class);                // those of every project
+```
+
+Showing them is symfony-knowledge-ds's: a tree and a page read whole. They are no source of the knowledge base above, which tells of the application itself.
